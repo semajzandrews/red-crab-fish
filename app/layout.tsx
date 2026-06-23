@@ -1,57 +1,62 @@
 import type { Metadata, Viewport } from "next";
-import { Khand, Caveat } from "next/font/google";
+import { JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "./components/SmoothScroll";
 import Reveal from "./components/Reveal";
-import Cursor from "./components/Cursor";
 
-const khand = Khand({
+const mono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-khand",
-  display: "swap",
-});
-
-const caveat = Caveat({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-caveat",
+  weight: ["400", "500", "600"],
+  variable: "--font-mono-jb",
   display: "swap",
 });
 
 export const viewport: Viewport = {
-  themeColor: "#f5ecd9",
+  themeColor: "#08191f",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
+const TITLE = "Red Crab & Fish · Fresh seafood market in City of Orange, NJ";
+const DESC =
+  "The fish market on Park Street in City of Orange, NJ for 32 years. Wild whole fish on ice at market price, cleaned and filleted your way, fried and steamed to order. Catfish, whiting, snapper, blue crab, shrimp. Cash, card and EBT. Open 7 days.";
+
 export const metadata: Metadata = {
-  title: "Red Crab & Fish · The block's fish market in City of Orange, NJ",
-  description:
-    "The neighborhood fish market on Park Street in City of Orange, NJ. Wild-caught fish at market price, cleaned and filleted your way, fried or steamed to order. The whiting sandwich the block runs on. Cash, card and EBT. Open 7 days.",
+  metadataBase: new URL("https://red-crab-fish.vercel.app"),
+  title: TITLE,
+  description: DESC,
+  openGraph: {
+    title: TITLE,
+    description: DESC,
+    type: "website",
+    locale: "en_US",
+  },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESC },
+  alternates: { canonical: "/" },
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${khand.variable} ${caveat.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={`${mono.variable} grain`} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://api.fontshare.com" />
         <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="" />
         <link
           rel="stylesheet"
-          href="https://api.fontshare.com/v2/css?f[]=gambetta@400,500,700&f[]=gambetta-italic@400,500&f[]=supreme@400,500,700&display=swap"
+          href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700&display=swap"
+        />
+        <style
+          dangerouslySetInnerHTML={{
+            __html: `:root{--font-clash:'Clash Display';--font-satoshi:'Satoshi';}`,
+          }}
         />
       </head>
       <body>
         <SmoothScroll />
         <Reveal />
-        <Cursor />
         {children}
       </body>
     </html>
