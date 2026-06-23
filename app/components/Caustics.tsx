@@ -3,87 +3,87 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Live water-caustics field. Raw WebGL1, no dependencies.
- * The classic layered-distortion caustic, colored to deep marine + cyan light,
- * reactive to pointer (ripple) and scroll (depth/intensity).
- * Falls back to a CSS gradient when WebGL is unavailable or reduced-motion is set.
+ * Below-the-surface water caustics. A full-screen-triangle GLSL fragment
+ * shader: layered domain-warped value noise reads as light rippling through
+ * cold water onto the counter. Deep-marine + ice-cyan, one crab-red glint.
+ * DPR capped at 1.5, throttled to ~30fps, degrades to a static gradient if
+ * WebGL is unavailable or reduced-motion is on.
  */
 const FRAG = `
 precision highp float;
-uniform vec2 uRes;
-uniform float uTime;
-uniform vec2 uMouse;      // 0..1
-uniform float uMouseAmp;  // 0..1 fades the ripple
-uniform float uDepth;     // 0..1 scroll depth
+uniform vec2 u_res;
+uniform float u_time;
 
-#define TAU 6.28318530718
-#define ITER 5
+// cheap hash + value noise
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p){
+  vec2 i = floor(p); vec2 f = fract(p);
+  vec2 u = f*f*(3.0-2.0*f);
+  return mix(mix(hash(i), hash(i+vec2(1.,0.)), u.x),
+             mix(hash(i+vec2(0.,1.)), hash(i+vec2(1.,1.)), u.x), u.y);
+}
+float fbm(vec2 p){
+  float v = 0.0; float a = 0.5;
+  for(int i=0;i<5;i++){ v += a*noise(p); p *= 2.02; a *= 0.5; }
+  return v;
+}
 
-void main() {
-  vec2 res = uRes;
-  vec2 uv0 = gl_FragCoord.xy / res;
-  float aspect = res.x / res.y;
+void main(){
+  vec2 uv = gl_FragCoord.xy / u_res.xy;
+  vec2 p = uv * vec2(u_res.x/u_res.y, 1.0) * 3.0;
+  float t = u_time * 0.06;
 
-  // pointer ripple (applied in screen space)
-  vec2 m = uMouse;
-  float dm = distance(uv0, m);
-  vec2 uv = uv0 + normalize(uv0 - m + 0.0001) * 0.02 * uMouseAmp
-            * sin(dm * 26.0 - uTime * 3.2) * exp(-dm * 4.5);
+  // domain warp -> rippling caustic veins
+  vec2 q = vec2(fbm(p + t), fbm(p + vec2(5.2, 1.3) - t));
+  vec2 r = vec2(fbm(p + 4.0*q + vec2(1.7, 9.2) + t*0.7),
+                fbm(p + 4.0*q + vec2(8.3, 2.8) - t*0.5));
+  float f = fbm(p + 3.5*r);
 
-  // density: tile the caustic field, correct for aspect
-  vec2 g = uv;
-  g.x *= aspect;
-  float time = uTime * 0.5 + 23.0 + uDepth * 3.0;
-  vec2 p = mod(g * TAU * 1.15, TAU) - 250.0;
-  vec2 i = p;
-  float c = 1.0;
-  float inten = 0.005;
-  for (int n = 0; n < ITER; n++) {
-    float t = time * (1.0 - (3.5 / float(n + 1)));
-    i = p + vec2(cos(t - i.x) + sin(t + i.y), sin(t - i.y) + cos(t + i.x));
-    c += 1.0 / length(vec2(p.x / (sin(i.x + t) / inten), p.y / (cos(i.y + t) / inten)));
-  }
-  c /= float(ITER);
-  c = 1.17 - pow(c, 1.4);
-  float w = pow(abs(c), 8.0);                 // ~0 over most, ~1 on filaments
+  // caustic ridges: sharpen the bright bands
+  float caustic = pow(1.0 - abs(f - 0.5) * 2.0, 3.2);
+  caustic += pow(1.0 - abs(fbm(p*1.8 - t) - 0.5)*2.0, 5.0) * 0.5;
 
-  // dark marine water -> luminous cyan filaments
-  vec3 abyss = vec3(0.012, 0.055, 0.075);
-  vec3 cyan  = vec3(0.40, 0.94, 1.0);
-  float depth = mix(1.0, 0.55, uDepth);       // dim as you descend
-  vec3 col = mix(abyss, cyan, clamp(w, 0.0, 1.0)) * depth;
+  vec3 deep = vec3(0.024, 0.082, 0.105);
+  vec3 mid  = vec3(0.055, 0.18, 0.21);
+  vec3 ice  = vec3(0.34, 0.78, 0.86);
+  vec3 col = mix(deep, mid, f);
+  col = mix(col, ice, clamp(caustic, 0.0, 1.0) * 0.9);
 
-  // soft top light shafts
-  float shaft = smoothstep(0.0, 1.0, 1.0 - uv0.y) * (0.5 + 0.5 * sin(uv0.x * 6.0 + uTime * 0.25));
-  col += cyan * shaft * 0.05;
+  // a single warm crab-red glint where caustics peak hard
+  float glint = smoothstep(0.86, 1.0, caustic);
+  col = mix(col, vec3(0.89, 0.23, 0.17), glint * 0.22);
 
-  // warm crab-red glint trailing the pointer
-  col += vec3(1.0, 0.22, 0.15) * uMouseAmp * exp(-dm * 6.0) * (0.25 + 0.6 * w);
-
-  // vignette to seat the type
-  float vig = smoothstep(1.3, 0.2, distance(uv0, vec2(0.5)));
-  col *= mix(0.62, 1.0, vig);
+  // vignette so the photo underneath reads at the edges
+  float vig = smoothstep(1.25, 0.2, length(uv - 0.5));
+  col *= 0.55 + 0.45 * vig;
 
   gl_FragColor = vec4(col, 1.0);
 }
 `;
 
 const VERT = `
-attribute vec2 aPos;
-void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
+attribute vec2 a_pos;
+void main(){ gl_Position = vec4(a_pos, 0.0, 1.0); }
 `;
 
 export default function Caustics() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
+    const canvas = ref.current;
     if (!canvas) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" });
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const gl = canvas.getContext("webgl", {
+      antialias: false,
+      alpha: false,
+      powerPreference: "low-power",
+    });
+
+    // fallback: paint a static marine gradient, no animation
     if (!gl) {
-      canvas.style.display = "none"; // CSS fallback gradient on the parent shows through
+      canvas.style.background =
+        "radial-gradient(120% 90% at 50% 30%, #0c232b, #06141a)";
       return;
     }
 
@@ -98,84 +98,75 @@ export default function Caustics() {
     gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-      canvas.style.display = "none";
+      canvas.style.background =
+        "radial-gradient(120% 90% at 50% 30%, #0c232b, #06141a)";
       return;
     }
     gl.useProgram(prog);
 
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const aPos = gl.getAttribLocation(prog, "aPos");
-    gl.enableVertexAttribArray(aPos);
-    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 3, -1, -1, 3]),
+      gl.STATIC_DRAW
+    );
+    const loc = gl.getAttribLocation(prog, "a_pos");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
-    const uRes = gl.getUniformLocation(prog, "uRes");
-    const uTime = gl.getUniformLocation(prog, "uTime");
-    const uMouse = gl.getUniformLocation(prog, "uMouse");
-    const uMouseAmp = gl.getUniformLocation(prog, "uMouseAmp");
-    const uDepth = gl.getUniformLocation(prog, "uDepth");
+    const uRes = gl.getUniformLocation(prog, "u_res");
+    const uTime = gl.getUniformLocation(prog, "u_time");
 
-    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const resize = () => {
-      const r = canvas.getBoundingClientRect();
-      canvas.width = Math.max(1, Math.floor(r.width * dpr));
-      canvas.height = Math.max(1, Math.floor(r.height * dpr));
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const w = canvas.clientWidth || window.innerWidth;
+      const h = canvas.clientHeight || window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(uRes, canvas.width, canvas.height);
     };
     resize();
     window.addEventListener("resize", resize);
 
-    const mouse = { x: 0.5, y: 0.55, amp: 0 };
-    const onMove = (e: PointerEvent) => {
-      const r = canvas.getBoundingClientRect();
-      mouse.x = (e.clientX - r.left) / r.width;
-      mouse.y = 1 - (e.clientY - r.top) / r.height;
-      mouse.amp = 1;
-    };
-    window.addEventListener("pointermove", onMove, { passive: true });
-
-    let visible = true;
     let raf = 0;
+    let last = 0;
     const start = performance.now();
-    const render = (now: number) => {
-      const t = (now - start) / 1000;
-      const depth = Math.min(1, window.scrollY / (window.innerHeight * 1.6));
-      mouse.amp *= 0.96;
-      gl.uniform1f(uTime, t);
-      gl.uniform2f(uMouse, mouse.x, mouse.y);
-      gl.uniform1f(uMouseAmp, mouse.amp);
-      gl.uniform1f(uDepth, depth);
+
+    const draw = (now: number) => {
+      raf = requestAnimationFrame(draw);
+      if (now - last < 33) return; // ~30fps
+      last = now;
+      gl.uniform1f(uTime, (now - start) / 1000);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      raf = visible && !reduce ? requestAnimationFrame(render) : 0;
     };
 
     if (reduce) {
-      gl.uniform1f(uTime, 8.0);
-      gl.uniform1f(uMouseAmp, 0);
-      gl.uniform1f(uDepth, 0);
+      // one static frame
+      gl.uniform1f(uTime, 6.0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     } else {
-      raf = requestAnimationFrame(render);
+      raf = requestAnimationFrame(draw);
     }
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        visible = entries[0].isIntersecting;
-        if (visible && !reduce && !raf) raf = requestAnimationFrame(render);
-      },
-      { threshold: 0 }
-    );
-    io.observe(canvas);
-
     return () => {
-      window.removeEventListener("resize", resize);
-      window.removeEventListener("pointermove", onMove);
-      io.disconnect();
       cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
     };
   }, []);
 
-  return <canvas ref={canvasRef} className="caustics-canvas" aria-hidden />;
+  return (
+    <canvas
+      ref={ref}
+      aria-hidden="true"
+      style={{
+        position: "absolute",
+        inset: 0,
+        width: "100%",
+        height: "100%",
+        display: "block",
+      }}
+    />
+  );
 }
