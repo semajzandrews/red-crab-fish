@@ -1,27 +1,57 @@
 import Nav from "./components/Nav";
-import Ticker from "./components/Ticker";
-import CatchBoard from "./components/CatchBoard";
+import Caustics from "./components/Caustics";
+import IceLedger from "./components/IceLedger";
 import { CrabMark, FishMark } from "./components/Glyphs";
 
 const PHONE = "tel:+19736772125";
 const PHONE_LABEL = "(973) 677-2125";
 const MAP_SRC =
-  "https://www.google.com/maps?q=Red+Crab+%26+Fish+1+Park+St+Orange+NJ+07050&output=embed";
+  "https://www.google.com/maps?q=Red+Crab+%26+Fish+3+Park+St+Orange+NJ+07050&z=15&output=embed";
+const DIRECTIONS =
+  "https://www.google.com/maps/dir/?api=1&destination=Red+Crab+%26+Fish+3+Park+St+Orange+NJ+07050";
 
-const HOURS = [
-  ["Sunday", "9:00 AM to 3:30 PM"],
-  ["Monday", "8:30 AM to 6:30 PM"],
-  ["Tuesday", "8:30 AM to 6:30 PM"],
-  ["Wednesday", "8:30 AM to 6:30 PM"],
-  ["Thursday", "8:30 AM to 6:30 PM"],
-  ["Friday", "8:30 AM to 6:30 PM"],
-  ["Saturday", "8:30 AM to 6:30 PM"],
+const HOURS: [string, string][] = [
+  ["Monday", "8 AM - 7 PM"],
+  ["Tuesday", "8 AM - 7 PM"],
+  ["Wednesday", "8 AM - 7 PM"],
+  ["Thursday", "8 AM - 7 PM"],
+  ["Friday", "8 AM - 7 PM"],
+  ["Saturday", "8 AM - 7 PM"],
+  ["Sunday", "8 AM - 4:30 PM"],
 ];
+// today index for the hours table (0=Mon ... 6=Sun)
+const todayIdx = (new Date().getDay() + 6) % 7;
 
 const REVIEWS = [
-  { quote: "One of my favorite places to get fish. Fish is really fresh, the service is great, and it stays packed in here.", name: "Rush F." },
-  { quote: "Wide variety of fresh, wild-caught seafood at market price. The staff is friendly and knowledgeable, and the experience is always excellent.", name: "Kerwin K." },
-  { quote: "The service is organized and fast, and you will love the variety of fish they have. FYI, they take EBT.", name: "Shaaila P." },
+  {
+    quote:
+      "One of my favorite places to get fish. Fish is really fresh, the service is great, and it stays packed in here.",
+    name: "Rush F.",
+  },
+  {
+    quote:
+      "Wide variety of fresh seafood at market price. The staff is friendly and knows their fish, and the experience is always excellent.",
+    name: "Kerwin K.",
+  },
+  {
+    quote:
+      "The service is organized and fast, and you will love the variety of fish they have. FYI, they take EBT.",
+    name: "Shaaila P.",
+  },
+];
+
+const TICKER = [
+  "Catfish",
+  "Whiting",
+  "Red Snapper",
+  "Porgy",
+  "Croaker",
+  "Blue Crab",
+  "Gulf Shrimp",
+  "Spanish Mackerel",
+  "Salmon",
+  "Tilapia",
+  "Crab Sticks",
 ];
 
 export default function Page() {
@@ -29,262 +59,365 @@ export default function Page() {
     <>
       <Nav />
       <main id="top">
-        {/* ---------------- HERO ---------------- */}
+        {/* ================= HERO ================= */}
         <section className="hero">
+          <div className="hero-bg" aria-hidden="true">
+            <img src="/images/hero-counter.jpg" alt="" />
+            <div className="hero-caustic">
+              <Caustics />
+            </div>
+            <div className="hero-scrim" />
+          </div>
+
+          <div className="wrap hero-inner">
+            <span className="tag cy reveal">3 Park Street · City of Orange, NJ</span>
+            <h1 className="h-xl reveal" style={{ marginTop: 22 }}>
+              Today&apos;s catch,
+              <br />
+              <span className="em">still on the ice.</span>
+            </h1>
+            <p className="lede reveal" style={{ marginTop: 24 }}>
+              The fish market on Park Street for thirty-two years. Point to a whole
+              fish at market price, we scale it, clean it and fillet it your way, or
+              send it straight to the fryer while you wait.
+            </p>
+            <div
+              className="reveal"
+              style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 32 }}
+            >
+              <a className="btn btn-primary" href={PHONE}>
+                Call to order
+              </a>
+              <a className="btn btn-ghost" href="#ledger">
+                See today&apos;s catch
+              </a>
+            </div>
+
+            <div className="hero-meta reveal">
+              <span>
+                <b style={{ color: "var(--ice)" }}>4.2</b>
+                <span style={{ color: "var(--red)" }}>★</span> · 352 reviews
+              </span>
+              <span className="dot" />
+              <span>Open 7 days</span>
+              <span className="dot" />
+              <span>
+                Cash · Card · <b style={{ color: "var(--ice)" }}>EBT</b>
+              </span>
+            </div>
+          </div>
+
+          <div className="scroll-cue" aria-hidden="true">
+            <span />
+          </div>
+        </section>
+
+        {/* ===== ticker of the catch ===== */}
+        <div className="ticker" aria-hidden="true">
+          <div className="ticker-track">
+            {[...TICKER, ...TICKER].map((t, i) => (
+              <span key={i} className="ticker-item">
+                {t}
+                <span className="ticker-sep">◆</span>
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* ================= ICE LEDGER (signature) ================= */}
+        <section className="section" id="ledger">
           <div className="wrap">
-            <div className="hero-grid">
+            <div className="ledger-head reveal">
               <div>
-                <span className="kicker reveal">Fresh Seafood Market · City of Orange, NJ</span>
-                <h1 className="reveal" data-delay="60ms" style={{ marginTop: 20 }}>
-                  The block runs on{" "}
-                  <span className="serif-em" style={{ color: "var(--accent)" }}>
-                    fresh fish.
-                  </span>
-                </h1>
-                <p className="lede reveal" data-delay="140ms" style={{ marginTop: 22 }}>
-                  Park Street&apos;s fish market since the neighborhood can remember. Pick
-                  your fish at market price, we scale it, clean it and fillet it your way,
-                  or fry and steam it while you wait.
-                </p>
-                <div className="reveal" data-delay="200ms" style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 30 }}>
-                  <a className="btn btn-primary" href={PHONE}>Call to order</a>
-                  <a className="btn btn-ghost" href="#fry">The Friday fish fry</a>
-                </div>
-                <div className="hero-stats reveal" data-delay="260ms">
-                  <span><b>4.2★</b> · 352 reviews</span>
-                  <span>Open 7 days</span>
-                  <span>Cash · Card · <b>EBT</b></span>
-                </div>
-              </div>
-
-              <div className="hero-photo fig warmwash reveal" data-delay="120ms">
-                <img src="/images/hero-counter.jpg" alt="Rows of fresh whole fish at the Red Crab & Fish market counter" />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <Ticker />
-
-        {/* ---------------- CATCH BOARD (signature) ---------------- */}
-        <section className="section" id="counter" style={{ background: "var(--paper-2)" }}>
-          <div className="wrap">
-            <div className="board-wrap">
-              <CatchBoard />
-              <div className="reveal" data-delay="120ms">
-                <span className="kicker">Walk in and look</span>
-                <h2 style={{ fontSize: "clamp(32px, 5vw, 56px)", marginTop: 16 }}>
-                  We mark the catch fresh every morning.
+                <span className="tag">The Ice Ledger</span>
+                <h2 className="h-lg" style={{ marginTop: 18, maxWidth: "16ch" }}>
+                  The boats decide the day.
                 </h2>
-                <p className="lede" style={{ marginTop: 16 }}>
-                  The boats decide the day, so the board changes and the price is the
-                  market price. Point to what looks good. We bag it whole, fillet it, or
-                  send it straight to the fryer. Same fish, your call.
-                </p>
-                <p style={{ fontFamily: "var(--font-sign)", textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--accent-deep)", marginTop: 22, fontSize: 16 }}>
-                  Cleaned · Filleted · Fried · Steamed
-                </p>
               </div>
+              <p className="lede" style={{ alignSelf: "end" }}>
+                The board changes with the morning delivery and the price is the
+                market price. Run your hand across the ice to see what came in.
+              </p>
             </div>
-          </div>
-        </section>
 
-        {/* ---------------- MARKET + WE CLEAN IT ---------------- */}
-        <section className="section" id="market" style={{ background: "var(--paper)" }}>
-          <div className="wrap">
-            <span className="kicker reveal">The fresh counter</span>
-            <h2 className="reveal" data-delay="60ms" style={{ fontSize: "clamp(32px, 5vw, 56px)", marginTop: 16, maxWidth: "20ch" }}>
-              You see it on the ice. We clean it at the counter.
-            </h2>
-
-            <div className="split" style={{ marginTop: 38 }}>
-              <div className="panel reveal">
-                <div className="fig warmwash" style={{ aspectRatio: "5 / 4" }}>
-                  <img src="/images/market-counter.jpg" alt="Stainless steel counter lined with whole fish on ice" />
-                </div>
-                <div style={{ padding: "26px 26px 30px" }}>
-                  <h3 style={{ fontSize: 26 }}>Pick it fresh</h3>
-                  <p style={{ color: "var(--ink-2)", marginTop: 10 }}>
-                    Whole fish laid out on crushed ice, wild-caught, so you see exactly
-                    what you are taking home. Cooking oil and seasoned cornmeal batter sit
-                    right on the shelf for the fry at home.
-                  </p>
-                </div>
-              </div>
-
-              <div className="panel reveal" data-delay="100ms">
-                <div className="fig warmwash" style={{ aspectRatio: "5 / 4" }}>
-                  <img src="/images/fillet.jpg" alt="Hands cleaning and filleting a fresh fish at the counter" />
-                </div>
-                <div style={{ padding: "26px 26px 30px" }}>
-                  <h3 style={{ fontSize: 26 }}>We clean it your way</h3>
-                  <p style={{ color: "var(--ink-2)", marginTop: 10 }}>
-                    Scaled, headed, gutted, butterflied, or filleted, no extra charge. The
-                    line moves quick and the crew knows fish. Tell us how you cook it and
-                    we cut it to match.
-                  </p>
-                </div>
-              </div>
+            <div className="reveal" style={{ marginTop: 44 }}>
+              <IceLedger />
             </div>
-          </div>
-        </section>
 
-        {/* ---------------- DIVIDER: FRIDAY FISH FRY ---------------- */}
-        <section className="fig warmwash" style={{ height: "clamp(240px, 40vw, 440px)" }}>
-          <img src="/images/fry-basket.jpg" alt="A basket of golden fried fish and fries on paper" />
-          <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", zIndex: 3, padding: 24 }}>
-            <p style={{ fontFamily: "var(--font-display)", fontWeight: 500, color: "#fff7ee", textAlign: "center", fontSize: "clamp(26px, 5vw, 56px)", letterSpacing: "-0.02em", lineHeight: 1.05, maxWidth: "20ch", textShadow: "0 3px 26px rgba(0,0,0,0.45)" }}>
-              Friday means{" "}
-              <span className="serif-em" style={{ color: "var(--gold)" }}>fish fry.</span>
+            <p className="ledger-foot reveal">
+              <span style={{ color: "var(--cyan)" }}>◆</span> Whatever you pick, we
+              clean it at the counter. No charge.
             </p>
           </div>
         </section>
 
-        {/* ---------------- THE FRY ---------------- */}
-        <section className="section" id="fry" style={{ background: "var(--paper-2)" }}>
+        {/* ================= THE COUNTER (instrument) ================= */}
+        <section className="section counter" id="counter">
           <div className="wrap">
-            <span className="kicker gold reveal">Or let the kitchen cook</span>
-            <div className="reveal" data-delay="60ms" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "end", gap: 18, marginTop: 16 }}>
-              <h2 style={{ fontSize: "clamp(32px, 5vw, 58px)", maxWidth: "16ch" }}>
-                The whiting sandwich the block runs on.
-              </h2>
-              <p className="lede" style={{ maxWidth: "40ch" }}>
-                Three pieces of whiting, cornmeal-crisp on soft white bread, hot sauce if
-                you want it. The other half of the store fries and steams to order.
-              </p>
-            </div>
+            <span className="tag cy reveal">At the counter</span>
+            <h2 className="h-lg reveal" style={{ marginTop: 18, maxWidth: "18ch" }}>
+              You see it on the ice.{" "}
+              <span className="em-cy">We clean it</span> in front of you.
+            </h2>
 
-            <div className="split" style={{ marginTop: 38, alignItems: "stretch" }}>
-              <div className="panel reveal steam-host" style={{ overflow: "visible" }}>
-                <div className="steam" aria-hidden><span /><span /><span /></div>
-                <div className="fig warmwash" style={{ aspectRatio: "16 / 12", borderRadius: "5px 5px 0 0" }}>
-                  <img src="/images/fried-fish-plate.jpg" alt="Fried whole fish with fried plantains and slaw on a banana leaf" />
-                </div>
-                <div style={{ padding: "24px 26px 28px" }}>
-                  <h3 style={{ fontSize: 24 }}>Fried whole, island style</h3>
-                  <p style={{ color: "var(--ink-2)", marginTop: 8 }}>
-                    A whole fish fried crisp with plantains and slaw, the plate the
-                    regulars line up for on a Friday afternoon.
+            <div className="counter-grid" style={{ marginTop: 46 }}>
+              <figure className="counter-feature fig reveal">
+                <img
+                  src="/images/fillet.jpg"
+                  alt="Hands filleting a fresh fish on the cutting board at the counter"
+                />
+                <figcaption>
+                  <span className="step">01</span>
+                  <h3 className="h-md">Cleaned your way</h3>
+                  <p>
+                    Scaled, headed, gutted, butterflied or filleted, skin on or off.
+                    Tell us how you cook it and we cut it to match. The line moves
+                    quick and the crew knows fish.
                   </p>
-                </div>
-              </div>
+                </figcaption>
+              </figure>
 
-              <div className="reveal" data-delay="100ms" style={{ display: "grid", gridTemplateRows: "1fr 1fr", gap: 24 }}>
-                {[
-                  { img: "/images/fried-shrimp.jpg", t: "Fried shrimp & crab sticks", n: "Golden and hot, out fast for the lunch line." },
-                  { img: "/images/steamed-crab.jpg", t: "Steamed crab & shrimp", n: "Seasoned and steamed to order while you wait." },
-                ].map((k) => (
-                  <div className="panel" key={k.t} style={{ display: "grid", gridTemplateColumns: "1fr 1.2fr", alignItems: "stretch" }}>
-                    <div className="fig warmwash" style={{ minHeight: 150 }}>
-                      <img src={k.img} alt={k.t} />
-                    </div>
-                    <div style={{ padding: "20px 22px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
-                      <h3 style={{ fontSize: 21 }}>{k.t}</h3>
-                      <p style={{ color: "var(--ink-2)", marginTop: 6, fontSize: 15 }}>{k.n}</p>
-                    </div>
-                  </div>
-                ))}
+              <div className="counter-side">
+                <figure className="counter-card fig reveal">
+                  <img
+                    src="/images/market-counter.jpg"
+                    alt="Stainless counter lined with whole fish on crushed ice"
+                  />
+                  <figcaption>
+                    <span className="step">02</span>
+                    <h3>On crushed ice</h3>
+                    <p>Whole fish laid out fresh so you see exactly what you take home.</p>
+                  </figcaption>
+                </figure>
+                <figure className="counter-card fig reveal">
+                  <img
+                    src="/images/ice-band.jpg"
+                    alt="Close up of fresh whole fish packed in crushed ice"
+                  />
+                  <figcaption>
+                    <span className="step">03</span>
+                    <h3>Wild and bright</h3>
+                    <p>Clear eyes, firm flesh, delivered and iced down every morning.</p>
+                  </figcaption>
+                </figure>
               </div>
-            </div>
-
-            <div className="reveal" style={{ marginTop: 34, fontFamily: "var(--font-sign)", fontSize: 16, letterSpacing: "0.05em", textTransform: "uppercase", color: "var(--ink-2)" }}>
-              <span style={{ color: "var(--accent)" }}>●</span> Cash, card, and EBT welcome at the counter.
             </div>
           </div>
         </section>
 
-        {/* ---------------- PROOF ---------------- */}
-        <section className="section" id="proof" style={{ background: "var(--paper)" }}>
+        {/* ===== full-bleed fry divider ===== */}
+        <section className="fry-divider fig" aria-label="Friday fish fry">
+          <img
+            src="/images/fish-frying.jpg"
+            alt="Whole fish frying golden and crisp in the pan"
+          />
+          <div className="fry-divider-text">
+            <span className="tag" style={{ justifyContent: "center" }}>
+              The kitchen side
+            </span>
+            <p className="h-lg" style={{ marginTop: 14 }}>
+              Friday means <span className="em">fish fry.</span>
+            </p>
+          </div>
+        </section>
+
+        {/* ================= FRIED & STEAMED ================= */}
+        <section className="section" id="kitchen">
           <div className="wrap">
-            <span className="kicker reveal">Why the line stays long</span>
-            <div className="reveal" data-delay="60ms" style={{ display: "flex", gap: "24px 54px", flexWrap: "wrap", alignItems: "end", marginTop: 22 }}>
-              <div className="stat-num">4.2<span className="unit">★</span></div>
-              <div style={{ paddingBottom: 8 }}>
-                <div style={{ fontFamily: "var(--font-display)", fontWeight: 600, fontSize: 24 }}>352 reviews</div>
-                <div style={{ color: "var(--ink-2)" }}>from the neighborhood that actually shops here</div>
+            <div className="kitchen-head reveal">
+              <h2 className="h-lg" style={{ maxWidth: "15ch" }}>
+                Or let the kitchen{" "}
+                <span className="em">cook it hot.</span>
+              </h2>
+              <p className="lede">
+                Half the store is a fry counter. Deep-fried fish, shrimp and crab
+                sticks out fast for the lunch line, or seasoned and steamed to order
+                while you wait.
+              </p>
+            </div>
+
+            <div className="kitchen-grid" style={{ marginTop: 46 }}>
+              <figure className="plate plate-tall fig reveal">
+                <img
+                  src="/images/fried-fish-plate.jpg"
+                  alt="Whole fried fish with fried plantains and slaw on a banana leaf"
+                />
+                <figcaption>
+                  <h3 className="h-md">Fried whole, island style</h3>
+                  <p>
+                    A whole fish fried crisp with sweet plantains and slaw, the plate
+                    the regulars line up for on a Friday afternoon.
+                  </p>
+                </figcaption>
+              </figure>
+
+              <div className="plate-stack">
+                <figure className="plate fig reveal">
+                  <img
+                    src="/images/fry-basket.jpg"
+                    alt="Basket of golden fried fish and french fries on paper"
+                  />
+                  <figcaption>
+                    <h3>Fried fish &amp; fries</h3>
+                    <p>Cornmeal-crisp and hot, out the door for the lunch run.</p>
+                  </figcaption>
+                </figure>
+                <figure className="plate fig reveal">
+                  <img
+                    src="/images/steamed-crab.jpg"
+                    alt="Seasoned steamed blue crab piled in the steamer"
+                  />
+                  <figcaption>
+                    <h3>Steamed crab &amp; shrimp</h3>
+                    <p>Seasoned and steamed to order, cracked open at the counter.</p>
+                  </figcaption>
+                </figure>
               </div>
             </div>
 
-            <div className="split" style={{ marginTop: 42 }}>
-              {REVIEWS.map((r, i) => (
-                <blockquote className="panel reveal" key={r.name} data-delay={`${i * 80}ms`} style={{ padding: "28px 26px", margin: 0 }}>
-                  <p className="quote"><span className="quote-em">“</span>{r.quote}<span className="quote-em">”</span></p>
-                  <footer style={{ marginTop: 18, fontFamily: "var(--font-sign)", fontSize: 15, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--accent-deep)" }}>
-                    {r.name}
-                  </footer>
+            <p className="ledger-foot reveal" style={{ marginTop: 38 }}>
+              <span style={{ color: "var(--red)" }}>◆</span> Cash, card and EBT
+              welcome at the counter.
+            </p>
+          </div>
+        </section>
+
+        {/* ================= PROOF ================= */}
+        <section className="section proof">
+          <div className="wrap">
+            <div className="proof-head reveal">
+              <span className="tag cy">Why the line stays long</span>
+              <div className="proof-stat">
+                <span className="big">4.2<span className="star">★</span></span>
+                <div>
+                  <div className="big-sub">352 reviews</div>
+                  <div className="big-cap">from the neighborhood that shops here</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="proof-grid" style={{ marginTop: 44 }}>
+              {REVIEWS.map((r) => (
+                <blockquote className="review reveal" key={r.name}>
+                  <p className="quote">{r.quote}</p>
+                  <footer>{r.name} · Google review</footer>
                 </blockquote>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ---------------- VISIT ---------------- */}
-        <section className="section" id="visit" style={{ background: "var(--paper-2)" }}>
-          <div className="wrap">
-            <div className="split" style={{ alignItems: "stretch" }}>
-              <div className="reveal">
-                <span className="kicker">Visit the counter</span>
-                <h2 style={{ fontSize: "clamp(32px, 5vw, 56px)", marginTop: 16 }}>1 Park Street.</h2>
-                <p className="lede" style={{ marginTop: 14 }}>
-                  On the corner of Park Street in City of Orange, under the red awning.
-                  Open seven days, no website needed, just walk in.
-                </p>
+        {/* ================= VISIT ================= */}
+        <section className="section visit" id="visit">
+          <div className="wrap visit-grid">
+            <div className="reveal">
+              <span className="tag">Visit the counter</span>
+              <h2 className="h-lg" style={{ marginTop: 18 }}>
+                3 Park Street.
+              </h2>
+              <p className="lede" style={{ marginTop: 16 }}>
+                On Park Street in the City of Orange, a fish market that has run on
+                this block for thirty-two years. Walk in, point at the ice, take it
+                home cleaned.
+              </p>
 
-                <div style={{ marginTop: 28 }}>
-                  {HOURS.map(([d, h]) => (
-                    <div className="hours-row" key={d}>
-                      <span>{d}</span>
-                      <span className="h">{h}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 28 }}>
-                  <a className="btn btn-primary" href={PHONE}>Call · {PHONE_LABEL}</a>
-                  <a className="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&destination=Red+Crab+%26+Fish+1+Park+St+Orange+NJ+07050" target="_blank" rel="noopener noreferrer">Get directions</a>
-                </div>
+              <div className="hours-block" style={{ marginTop: 28 }}>
+                {HOURS.map(([d, h], i) => (
+                  <div className={`hours-row${i === todayIdx ? " today" : ""}`} key={d}>
+                    <span className="d">{d}</span>
+                    <span className="h">{h}</span>
+                  </div>
+                ))}
               </div>
 
-              <div className="panel reveal" data-delay="100ms" style={{ minHeight: 380 }}>
-                <iframe
-                  className="map-frame"
-                  src={MAP_SRC}
-                  title="Map to Red Crab & Fish, 1 Park St, City of Orange, NJ"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  style={{ height: "100%" }}
-                />
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 30 }}>
+                <a className="btn btn-primary" href={PHONE}>
+                  Call · {PHONE_LABEL}
+                </a>
+                <a
+                  className="btn btn-ghost"
+                  href={DIRECTIONS}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Get directions
+                </a>
               </div>
+            </div>
+
+            <div
+              className="map-frame reveal"
+              style={{ minHeight: "clamp(320px, 50vw, 460px)" }}
+            >
+              <iframe
+                src={MAP_SRC}
+                title="Map to Red Crab and Fish, 3 Park Street, City of Orange, NJ 07050"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                style={{ height: "100%", minHeight: "clamp(320px, 50vw, 460px)" }}
+              />
             </div>
           </div>
         </section>
 
-        {/* ---------------- FOOTER ---------------- */}
-        <footer style={{ background: "var(--ink)", color: "var(--paper)", padding: "52px 0 44px" }}>
-          <div className="wrap" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 28 }}>
-            <div>
-              <div className="brand">
-                <span className="brand-glyphs">
-                  <CrabMark size={24} />
-                  <FishMark size={24} />
-                </span>
-                <span className="brand-name" style={{ color: "var(--paper)" }}>
-                  Red Crab <span style={{ color: "var(--accent)", fontStyle: "italic" }}>&amp;</span> Fish
-                </span>
+        {/* ================= FOOTER ================= */}
+        <footer className="footer">
+          <div className="wrap">
+            <div className="footer-top">
+              <div>
+                <div className="footer-brand">
+                  <span style={{ color: "var(--red)", display: "inline-flex" }}>
+                    <CrabMark size={28} />
+                  </span>
+                  <span style={{ color: "var(--cyan)", display: "inline-flex" }}>
+                    <FishMark size={26} />
+                  </span>
+                  <span className="footer-name">
+                    Red Crab <span style={{ color: "var(--red)" }}>&amp;</span> Fish
+                  </span>
+                </div>
+                <p className="footer-blurb">
+                  Fresh seafood market and fry counter. Whole fish on ice at market
+                  price, cleaned your way, fried and steamed to order.
+                </p>
               </div>
-              <p style={{ color: "rgba(245,236,217,0.6)", marginTop: 14, fontSize: 14, maxWidth: "34ch" }}>
-                Fresh seafood market and fry counter. 1 Park St, City of Orange, NJ 07050.
-              </p>
+
+              <div className="footer-cols">
+                <div>
+                  <span className="footer-label">Find us</span>
+                  <p>3 Park St</p>
+                  <p>City of Orange, NJ 07050</p>
+                  <a href={DIRECTIONS} target="_blank" rel="noopener noreferrer" className="footer-link">
+                    Directions
+                  </a>
+                </div>
+                <div>
+                  <span className="footer-label">Hours</span>
+                  <p>Mon - Sat · 8 AM - 7 PM</p>
+                  <p>Sunday · 8 AM - 4:30 PM</p>
+                  <span className="footer-pay">Cash · Card · EBT</span>
+                </div>
+                <div>
+                  <span className="footer-label">Order</span>
+                  <a href={PHONE} className="footer-link strong">
+                    {PHONE_LABEL}
+                  </a>
+                  <p>Call ahead and it&apos;s ready.</p>
+                </div>
+              </div>
             </div>
-            <div style={{ fontFamily: "var(--font-sign)", fontSize: 15, letterSpacing: "0.05em", textTransform: "uppercase", color: "rgba(245,236,217,0.78)", lineHeight: 2 }}>
-              <div><a href={PHONE}>{PHONE_LABEL}</a></div>
-              <div>Open 7 days · 8:30 AM to 6:30 PM</div>
-              <div>Sunday · 9:00 AM to 3:30 PM</div>
-              <div>Cash · Card · EBT</div>
+
+            <div className="footer-bar">
+              <span>© {new Date().getFullYear()} Red Crab &amp; Fish</span>
+              <a
+                href="https://bysemaj.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bysemaj"
+              >
+                Built by <span>bysemaj.com</span>
+              </a>
             </div>
-          </div>
-          <div className="wrap" style={{ marginTop: 28, fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(245,236,217,0.4)" }}>
-            <a href="https://bysemaj.com" target="_blank" rel="noreferrer" style={{ color: "inherit", textDecoration: "none" }}>Built · bysemaj.com</a>
           </div>
         </footer>
       </main>
