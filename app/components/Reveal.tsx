@@ -2,29 +2,30 @@
 
 import { useEffect } from "react";
 
-/** Adds .in to every .reveal element as it enters the viewport. */
+/**
+ * Arms scroll-reveals only when the tab is actually visible (never strands
+ * content at opacity 0 in a backgrounded preview tab), and force-reveals
+ * everything after 2.5s as a belt-and-suspenders safety net. Content is
+ * visible by default in CSS; this only adds the entrance motion.
+ */
 export default function Reveal() {
   useEffect(() => {
-    const els = Array.from(document.querySelectorAll<HTMLElement>(".reveal"));
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      els.forEach((el) => el.classList.add("in"));
-      return;
+    const root = document.documentElement;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (document.visibilityState === "visible" && !reduce) {
+      // stagger by document order for a gentle cascade
+      document.querySelectorAll<HTMLElement>(".reveal").forEach((el, i) => {
+        if (!el.style.getPropertyValue("--d")) {
+          el.style.setProperty("--d", `${Math.min(i * 45, 360)}ms`);
+        }
+      });
+      root.classList.add("reveal-armed");
     }
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            (e.target as HTMLElement).style.transitionDelay =
-              (e.target as HTMLElement).dataset.delay ?? "0ms";
-            e.target.classList.add("in");
-            io.unobserve(e.target);
-          }
-        });
-      },
-      { threshold: 0.16, rootMargin: "0px 0px -8% 0px" }
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+
+    const done = window.setTimeout(() => root.classList.add("reveal-done"), 2500);
+    return () => window.clearTimeout(done);
   }, []);
+
   return null;
 }

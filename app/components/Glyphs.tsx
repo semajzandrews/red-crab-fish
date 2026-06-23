@@ -1,31 +1,47 @@
-/** Custom per-brand marks: a crab and a fish, drawn for Red Crab & Fish. */
+/* Bespoke per-brand vector marks. Hand-drawn, single source of truth.
+   A crab claw and a fish, drawn to feel hand-cut, not icon-library. */
 
-export function CrabMark({ size = 20 }: { size?: number }) {
+export function CrabMark({ size = 26, className = "" }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden>
-      <ellipse cx="12" cy="13.4" rx="5" ry="3.6" fill="currentColor" />
-      <circle cx="10" cy="12.6" r="0.9" fill="#fff" />
-      <circle cx="14" cy="12.6" r="0.9" fill="#fff" />
-      <path d="M7.4 11.6C5 11 3.4 9.2 3 7.2c1.7.8 2.5 1.2 3.9 1.4M4.4 13.2c-1 .5-1.8 1.4-2 2.6M6 15c-.9.8-1.4 1.9-1.4 3.2"
-        stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-      <path d="M16.6 11.6C19 11 20.6 9.2 21 7.2c-1.7.8-2.5 1.2-3.9 1.4M19.6 13.2c1 .5 1.8 1.4 2 2.6M18 15c.9.8 1.4 1.9 1.4 3.2"
-        stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-      <path d="M9 16.4c-.5 1-1.2 1.7-2.2 2.2M15 16.4c.5 1 1.2 1.7 2.2 2.2"
-        stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      fill="none"
+      className={className}
+      aria-hidden="true"
+    >
+      {/* body */}
+      <ellipse cx="24" cy="28" rx="11" ry="7.5" fill="currentColor" />
+      {/* eyes */}
+      <circle cx="20" cy="22.5" r="1.7" fill="currentColor" />
+      <circle cx="28" cy="22.5" r="1.7" fill="currentColor" />
+      <path d="M20 22.5v-4M28 22.5v-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      {/* claws */}
+      <path d="M13 26c-5-1-8 1-10 4 2 .5 3 1.5 3.5 3 2-2 5-2 7-1" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d="M35 26c5-1 8 1 10 4-2 .5-3 1.5-3.5 3-2-2-5-2-7-1" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      {/* legs */}
+      <path d="M15 31c-3 1-5 3-6 5M16 33c-2 2-3 4-3 6M32 33c2 2 3 4 3 6M33 31c3 1 5 3 6 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
     </svg>
   );
 }
 
-export function FishMark({ size = 20 }: { size?: number }) {
+export function FishMark({ size = 26, className = "" }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path d="M3 12c2.6-3.6 6.4-5.4 10-5.4 2.7 0 5 1 6.4 2.6-1.4 1.6-3.7 2.6-6.4 2.6"
-        fill="currentColor" opacity="0.18" />
-      <path d="M3 12c2.6 3.6 6.4 5.4 10 5.4 4 0 7-2.4 8-5.4-1-3-4-5.4-8-5.4C9.4 6.6 5.6 8.4 3 12Z"
-        fill="currentColor" />
-      <path d="M21 12c.9.5 1.6 1.3 2 2.4-1.3-.2-2.3-.6-3-1.2M21 12c.9-.5 1.6-1.3 2-2.4-1.3.2-2.3.6-3 1.2"
-        stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="8.6" cy="10.8" r="1.1" fill="#fff" />
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      fill="none"
+      className={className}
+      aria-hidden="true"
+    >
+      <path
+        d="M6 24c5-8 14-12 22-12 6 0 11 2 14 5l-4 7 4 7c-3 3-8 5-14 5C14 36 5 32 6 24Z"
+        fill="currentColor"
+      />
+      <circle cx="16" cy="22" r="2.2" fill="var(--deep)" />
+      <path d="M28 18c3 2 4 4 4 6s-1 4-4 6" stroke="var(--deep)" strokeWidth="1.8" strokeLinecap="round" fill="none" opacity="0.5" />
     </svg>
   );
 }
