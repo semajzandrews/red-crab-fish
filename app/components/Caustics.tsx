@@ -3,11 +3,12 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Below-the-surface water caustics. A full-screen-triangle GLSL fragment
- * shader: layered domain-warped value noise reads as light rippling through
- * cold water onto the counter. Deep-marine + ice-cyan, one crab-red glint.
- * DPR capped at 1.5, throttled to ~30fps, degrades to a static gradient if
- * WebGL is unavailable or reduced-motion is on.
+ * Sunlit-shallows caustics. A full-screen-triangle GLSL fragment shader:
+ * layered domain-warped value noise reads as BRIGHT daylight rippling on
+ * water across the fresh ice, screen-blended over the hero photo. White +
+ * pale aqua highlights, no dark wash. The one motion signature on the site.
+ * DPR capped at 1.5, throttled to ~30fps, degrades to a static transparent
+ * layer if WebGL is unavailable or reduced-motion is on.
  */
 const FRAG = `
 precision highp float;
@@ -30,8 +31,8 @@ float fbm(vec2 p){
 
 void main(){
   vec2 uv = gl_FragCoord.xy / u_res.xy;
-  vec2 p = uv * vec2(u_res.x/u_res.y, 1.0) * 3.0;
-  float t = u_time * 0.06;
+  vec2 p = uv * vec2(u_res.x/u_res.y, 1.0) * 3.2;
+  float t = u_time * 0.05;
 
   // domain warp -> rippling caustic veins
   vec2 q = vec2(fbm(p + t), fbm(p + vec2(5.2, 1.3) - t));
@@ -39,25 +40,23 @@ void main(){
                 fbm(p + 4.0*q + vec2(8.3, 2.8) - t*0.5));
   float f = fbm(p + 3.5*r);
 
-  // caustic ridges: sharpen the bright bands
-  float caustic = pow(1.0 - abs(f - 0.5) * 2.0, 3.2);
-  caustic += pow(1.0 - abs(fbm(p*1.8 - t) - 0.5)*2.0, 5.0) * 0.5;
+  // caustic ridges: sharpen the bright daylight bands
+  float caustic = pow(1.0 - abs(f - 0.5) * 2.0, 3.0);
+  caustic += pow(1.0 - abs(fbm(p*1.8 - t) - 0.5)*2.0, 5.0) * 0.6;
+  caustic = clamp(caustic, 0.0, 1.0);
 
-  vec3 deep = vec3(0.024, 0.082, 0.105);
-  vec3 mid  = vec3(0.055, 0.18, 0.21);
-  vec3 ice  = vec3(0.34, 0.78, 0.86);
-  vec3 col = mix(deep, mid, f);
-  col = mix(col, ice, clamp(caustic, 0.0, 1.0) * 0.9);
+  // BRIGHT light: white core, pale-aqua spill. Screen-blended, so this
+  // is the LIGHT we add to the photo, never a dark wash.
+  vec3 white = vec3(1.0, 1.0, 0.98);
+  vec3 aqua  = vec3(0.62, 0.90, 0.95);
+  vec3 col = mix(aqua, white, caustic);
 
-  // a single warm crab-red glint where caustics peak hard
-  float glint = smoothstep(0.86, 1.0, caustic);
-  col = mix(col, vec3(0.89, 0.23, 0.17), glint * 0.22);
+  // top-weighted so light pools above (like sun on a wet counter), and fades
+  // toward the bottom where the headline sits — keeps text crisp.
+  float topFade = smoothstep(0.0, 0.75, 1.0 - uv.y);
+  float amount = caustic * (0.30 + 0.55 * topFade);
 
-  // vignette so the photo underneath reads at the edges
-  float vig = smoothstep(1.25, 0.2, length(uv - 0.5));
-  col *= 0.55 + 0.45 * vig;
-
-  gl_FragColor = vec4(col, 1.0);
+  gl_FragColor = vec4(col * amount, amount);
 }
 `;
 
@@ -76,16 +75,15 @@ export default function Caustics() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const gl = canvas.getContext("webgl", {
       antialias: false,
-      alpha: false,
+      alpha: true,
+      premultipliedAlpha: true,
       powerPreference: "low-power",
     });
 
-    // fallback: paint a static marine gradient, no animation
-    if (!gl) {
-      canvas.style.background =
-        "radial-gradient(120% 90% at 50% 30%, #0c232b, #06141a)";
-      return;
-    }
+    // fallback: no WebGL -> leave the canvas fully transparent (the photo
+    // already reads bright on its own). Never paint a dark block.
+    if (!gl) return;
+    gl.clearColor(0, 0, 0, 0);
 
     const compile = (type: number, src: string) => {
       const s = gl.createShader(type)!;
@@ -97,11 +95,7 @@ export default function Caustics() {
     gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
     gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
     gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-      canvas.style.background =
-        "radial-gradient(120% 90% at 50% 30%, #0c232b, #06141a)";
-      return;
-    }
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
     gl.useProgram(prog);
 
     const buf = gl.createBuffer();
@@ -138,12 +132,14 @@ export default function Caustics() {
       raf = requestAnimationFrame(draw);
       if (now - last < 33) return; // ~30fps
       last = now;
+      gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform1f(uTime, (now - start) / 1000);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
     if (reduce) {
-      // one static frame
+      // one static frame, soft
+      gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform1f(uTime, 6.0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     } else {

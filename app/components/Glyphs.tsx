@@ -40,8 +40,8 @@ export function FishMark({ size = 26, className = "" }: { size?: number; classNa
         d="M6 24c5-8 14-12 22-12 6 0 11 2 14 5l-4 7 4 7c-3 3-8 5-14 5C14 36 5 32 6 24Z"
         fill="currentColor"
       />
-      <circle cx="16" cy="22" r="2.2" fill="var(--deep)" />
-      <path d="M28 18c3 2 4 4 4 6s-1 4-4 6" stroke="var(--deep)" strokeWidth="1.8" strokeLinecap="round" fill="none" opacity="0.5" />
+      <circle cx="16" cy="22" r="2.2" fill="#16282b" />
+      <path d="M28 18c3 2 4 4 4 6s-1 4-4 6" stroke="#16282b" strokeWidth="1.8" strokeLinecap="round" fill="none" opacity="0.45" />
     </svg>
   );
 }
