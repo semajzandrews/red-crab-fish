@@ -241,7 +241,7 @@ export default function Page() {
         <section className="fry-divider" aria-label="Friday fish fry">
           <img
             src={img("fish-frying")}
-            alt="Whole fish frying golden and crisp in the pan"
+            alt="Golden crispy fried fish with seasoned fries, tartar sauce and a lemon wedge"
           />
           <div className="fry-divider-text">
             <span className="tag">The kitchen side</span>
