@@ -12,7 +12,7 @@ const mono = JetBrains_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#08191f",
+  themeColor: "#f4f8f8",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -40,17 +40,17 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${mono.variable} grain`} suppressHydrationWarning>
+    <html lang="en" className={`${mono.variable}`} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://api.fontshare.com" />
         <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="" />
         <link
           rel="stylesheet"
-          href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700&display=swap"
+          href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700&f[]=gambetta@400,500&display=swap"
         />
         <style
           dangerouslySetInnerHTML={{
-            __html: `:root{--font-clash:'Clash Display';--font-satoshi:'Satoshi';}`,
+            __html: `:root{--font-clash:'Clash Display';--font-satoshi:'Satoshi';--font-gambetta:'Gambetta';}`,
           }}
         />
       </head>
