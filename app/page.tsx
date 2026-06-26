@@ -2,6 +2,12 @@ import Nav from "./components/Nav";
 import Caustics from "./components/Caustics";
 import { CrabMark, FishMark } from "./components/Glyphs";
 
+// In a REVIEW subpath build, static <img src="/images/..."> paths are NOT
+// rewritten by assetPrefix, so prepend the same prefix for the photos. Prod
+// (no REVIEW_PREFIX) stays root-absolute. Trailing slash trimmed.
+const BASE = (process.env.REVIEW_PREFIX || "").replace(/\/$/, "");
+const img = (name: string) => `${BASE}/images/${name}.jpg`;
+
 const PHONE = "tel:+19736772125";
 const PHONE_LABEL = "(973) 677-2125";
 const MAP_SRC =
@@ -74,7 +80,7 @@ export default function Page() {
         {/* ================= HERO ================= */}
         <section className="hero">
           <div className="hero-bg" aria-hidden="true">
-            <img src="/images/hero-counter.jpg" alt="" />
+            <img src={img("hero-counter")} alt="" />
             <div className="hero-caustic">
               <Caustics />
             </div>
@@ -158,7 +164,7 @@ export default function Page() {
               {CATCH.map((c) => (
                 <figure className="catch-card reveal" key={c.img}>
                   {c.pill ? <span className="pill">{c.pill}</span> : null}
-                  <img src={`/images/${c.img}.jpg`} alt={c.alt} loading="lazy" />
+                  <img src={img(c.img)} alt={c.alt} loading="lazy" />
                   <figcaption>
                     <div className="name">{c.name}</div>
                     <div className="note">{c.note}</div>
@@ -189,7 +195,7 @@ export default function Page() {
             <div className="counter-grid" style={{ marginTop: 44 }}>
               <figure className="counter-feature reveal">
                 <img
-                  src="/images/fillet.jpg"
+                  src={img("fillet")}
                   alt="Hands filleting a fresh fish on the cutting board at the counter"
                 />
                 <figcaption>
@@ -206,7 +212,7 @@ export default function Page() {
               <div className="counter-side">
                 <figure className="counter-card reveal">
                   <img
-                    src="/images/market-counter.jpg"
+                    src={img("market-counter")}
                     alt="Stainless counter lined with whole fish on crushed ice"
                   />
                   <figcaption>
@@ -217,7 +223,7 @@ export default function Page() {
                 </figure>
                 <figure className="counter-card reveal">
                   <img
-                    src="/images/ice-band.jpg"
+                    src={img("ice-band")}
                     alt="Close up of fresh whole fish packed in crushed ice"
                   />
                   <figcaption>
@@ -234,7 +240,7 @@ export default function Page() {
         {/* ===== full-bleed fry divider ===== */}
         <section className="fry-divider" aria-label="Friday fish fry">
           <img
-            src="/images/fish-frying.jpg"
+            src={img("fish-frying")}
             alt="Whole fish frying golden and crisp in the pan"
           />
           <div className="fry-divider-text">
@@ -262,7 +268,7 @@ export default function Page() {
             <div className="kitchen-grid" style={{ marginTop: 44 }}>
               <figure className="plate plate-tall reveal">
                 <img
-                  src="/images/fried-fish-plate.jpg"
+                  src={img("fried-fish-plate")}
                   alt="Whole fried fish with sweet plantains and slaw on a banana leaf"
                 />
                 <figcaption>
@@ -277,7 +283,7 @@ export default function Page() {
               <div className="plate-stack">
                 <figure className="plate reveal">
                   <img
-                    src="/images/fry-basket.jpg"
+                    src={img("fry-basket")}
                     alt="Basket of golden fried fish and french fries on paper"
                   />
                   <figcaption>
@@ -287,7 +293,7 @@ export default function Page() {
                 </figure>
                 <figure className="plate reveal">
                   <img
-                    src="/images/steamed-crab.jpg"
+                    src={img("steamed-crab")}
                     alt="Seasoned steamed blue crab piled in the steamer"
                   />
                   <figcaption>
