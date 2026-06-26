@@ -63,7 +63,9 @@ export default function Nav() {
 
   // text color flips: white over the hero photo, ink once the white bar drops in
   const fg = scrolled ? "var(--ink)" : "#fff";
-  const fgDim = scrolled ? "var(--ink-2)" : "rgba(255,255,255,0.85)";
+  const fgDim = scrolled ? "var(--ink-2)" : "rgba(255,255,255,0.92)";
+  // crisp the white type over the bright/smoky hero; drop it once the white bar lands
+  const fgShadow = scrolled ? "none" : "0 1px 12px rgba(8,18,20,0.55)";
 
   return (
     <>
@@ -80,9 +82,27 @@ export default function Nav() {
           boxShadow: scrolled ? "0 6px 24px rgba(22,40,43,0.07)" : "none",
         }}
       >
+        {/* pronounced top scrim: a soft on-palette banner so the white nav reads
+            cleanly over the bright, smoky hero — fades out once the white bar lands */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            insetInline: 0,
+            top: 0,
+            height: 138,
+            pointerEvents: "none",
+            background:
+              "linear-gradient(180deg, rgba(11,23,25,0.70) 0%, rgba(11,23,25,0.42) 46%, rgba(11,23,25,0.12) 78%, rgba(11,23,25,0) 100%)",
+            opacity: scrolled ? 0 : 1,
+            transition: "opacity .3s",
+          }}
+        />
         <nav
           className="wrap"
           style={{
+            position: "relative",
+            zIndex: 1,
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
@@ -94,7 +114,7 @@ export default function Nav() {
           {/* brand */}
           <a
             href="#top"
-            style={{ display: "flex", alignItems: "center", gap: 10, color: fg, transition: "color .3s" }}
+            style={{ display: "flex", alignItems: "center", gap: 10, color: fg, textShadow: fgShadow, transition: "color .3s, text-shadow .3s" }}
             aria-label="Red Crab and Fish, home"
           >
             <span style={{ color: "var(--red)", display: "inline-flex" }}>
@@ -123,7 +143,8 @@ export default function Nav() {
               textTransform: "uppercase",
               gap: 26,
               color: fgDim,
-              transition: "color .3s",
+              textShadow: fgShadow,
+              transition: "color .3s, text-shadow .3s",
             }}
           >
             <a href="#catch" className="nav-a">Today&apos;s Catch</a>
@@ -142,11 +163,12 @@ export default function Nav() {
                 letterSpacing: "0.08em",
                 textTransform: "uppercase",
                 color: fgDim,
+                textShadow: fgShadow,
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 7,
                 whiteSpace: "nowrap",
-                transition: "color .3s",
+                transition: "color .3s, text-shadow .3s",
               }}
             >
               <span

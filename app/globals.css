@@ -268,11 +268,11 @@ img { display: block; max-width: 100%; }
   opacity: 0.5;
   pointer-events: none;
 }
-/* bright legibility scrim — white top fade for the nav, soft bottom for text */
+/* legibility scrim — soft dark bottom for the hero text. The top is handled by
+   the header's own gradient banner (see Nav.tsx) so the white nav stays crisp. */
 .hero-scrim {
   position: absolute; inset: 0;
   background:
-    linear-gradient(180deg, rgba(244,248,248,0.55) 0%, rgba(244,248,248,0) 24%),
     linear-gradient(0deg, rgba(13,28,30,0.62) 0%, rgba(13,28,30,0.10) 42%, rgba(13,28,30,0) 64%);
 }
 .hero-inner { position: relative; z-index: 2; max-width: 920px; color: #fff; }
