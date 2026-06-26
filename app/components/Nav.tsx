@@ -61,6 +61,10 @@ export default function Nav() {
     };
   }, []);
 
+  // text color flips: white over the hero photo, ink once the white bar drops in
+  const fg = scrolled ? "var(--ink)" : "#fff";
+  const fgDim = scrolled ? "var(--ink-2)" : "rgba(255,255,255,0.85)";
+
   return (
     <>
       <header
@@ -69,10 +73,11 @@ export default function Nav() {
           insetInline: 0,
           top: 0,
           zIndex: 50,
-          transition: "background .3s, backdrop-filter .3s, border-color .3s",
-          background: scrolled ? "rgba(6,20,26,0.82)" : "transparent",
+          transition: "background .3s, backdrop-filter .3s, border-color .3s, box-shadow .3s",
+          background: scrolled ? "rgba(255,255,255,0.92)" : "transparent",
           backdropFilter: scrolled ? "blur(14px) saturate(1.2)" : "none",
           borderBottom: scrolled ? "1px solid var(--line)" : "1px solid transparent",
+          boxShadow: scrolled ? "0 6px 24px rgba(22,40,43,0.07)" : "none",
         }}
       >
         <nav
@@ -82,12 +87,16 @@ export default function Nav() {
             alignItems: "center",
             justifyContent: "space-between",
             gap: 16,
-            height: 64,
+            height: 66,
           }}
           aria-label="Primary"
         >
           {/* brand */}
-          <a href="#top" style={{ display: "flex", alignItems: "center", gap: 10, color: "var(--ice)" }} aria-label="Red Crab and Fish, home">
+          <a
+            href="#top"
+            style={{ display: "flex", alignItems: "center", gap: 10, color: fg, transition: "color .3s" }}
+            aria-label="Red Crab and Fish, home"
+          >
             <span style={{ color: "var(--red)", display: "inline-flex" }}>
               <CrabMark size={26} />
             </span>
@@ -96,7 +105,7 @@ export default function Nav() {
                 fontFamily: "var(--font-display)",
                 fontWeight: 600,
                 fontSize: 19,
-                letterSpacing: "-0.01em",
+                letterSpacing: "-0.015em",
                 whiteSpace: "nowrap",
               }}
             >
@@ -113,12 +122,14 @@ export default function Nav() {
               letterSpacing: "0.1em",
               textTransform: "uppercase",
               gap: 26,
+              color: fgDim,
+              transition: "color .3s",
             }}
           >
-            <a href="#ledger" style={{ color: "var(--ice-dim)" }}>Today&apos;s Catch</a>
-            <a href="#counter" style={{ color: "var(--ice-dim)" }}>The Counter</a>
-            <a href="#kitchen" style={{ color: "var(--ice-dim)" }}>Fried &amp; Steamed</a>
-            <a href="#visit" style={{ color: "var(--ice-dim)" }}>Visit</a>
+            <a href="#catch" className="nav-a">Today&apos;s Catch</a>
+            <a href="#counter" className="nav-a">The Counter</a>
+            <a href="#kitchen" className="nav-a">Fried &amp; Steamed</a>
+            <a href="#visit" className="nav-a">Visit</a>
           </div>
 
           {/* status + call (desktop) */}
@@ -130,11 +141,12 @@ export default function Nav() {
                 fontSize: 11.5,
                 letterSpacing: "0.08em",
                 textTransform: "uppercase",
-                color: "var(--ice-dim)",
+                color: fgDim,
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 7,
                 whiteSpace: "nowrap",
+                transition: "color .3s",
               }}
             >
               <span
@@ -142,8 +154,8 @@ export default function Nav() {
                   width: 7,
                   height: 7,
                   borderRadius: "50%",
-                  background: mounted && !status.open ? "var(--ice-faint)" : "var(--cyan)",
-                  boxShadow: mounted && status.open ? "0 0 9px var(--cyan)" : "none",
+                  background: mounted && !status.open ? "var(--ink-3)" : "#34c759",
+                  boxShadow: mounted && status.open ? "0 0 9px rgba(52,199,89,0.8)" : "none",
                 }}
               />
               {mounted ? status.label : "Open 7 days"}
@@ -176,7 +188,8 @@ export default function Nav() {
           .nav-links { display: flex; }
           .nav-right { display: flex; }
         }
-        .nav-links a:hover { color: var(--cyan); }
+        .nav-a { color: inherit; transition: color .2s; }
+        .nav-a:hover { color: var(--red); }
         .call-fab {
           position: fixed;
           right: 16px;
@@ -188,7 +201,7 @@ export default function Nav() {
           background: var(--red);
           display: grid;
           place-items: center;
-          box-shadow: 0 10px 30px rgba(226,59,44,0.4), 0 2px 0 rgba(0,0,0,0.2);
+          box-shadow: 0 10px 30px rgba(226,58,35,0.42), 0 2px 0 rgba(0,0,0,0.12);
           transition: transform .2s;
         }
         .call-fab:active { transform: scale(0.94); }
