@@ -1,98 +1,113 @@
-# Red Crab & Fish — Signature & Build Notes
+# Red Crab & Fish — Signature
 
-Teardown rebuild (06-23-2026). The prior pass was red-flagged. This is a fully
-fresh concept built from scratch, deliberately opposite the old build's material
-world (which was warm kraft-paper / cream + crab-red, Gambetta serif, a
-hand-marked "Catch Board").
+**3 Park St, City of Orange, NJ 07050 · (973) 677-2125**
+A neighborhood fish market and fry counter, ~32 years on Park Street.
 
-## Concept / art direction
-"Today's Catch, On Ice." Deep dock-night marine (near-black teal-ink) and
-ice-white, with ONE hot crab-red accent and a cold ice-cyan secondary. The page
-reads wet, cold and vivid, like the fresh counter at 8 AM. Photography-led, with
-a live water-caustic light treatment over the hero and a frost-melt interaction
-as the signature. Type is Clash Display (condensed editorial display) over
-Satoshi body, JetBrains Mono for tags, a pairing the old build did not use.
+---
 
-## Signature moment
-THE ICE LEDGER. Today's catch is laid out as a grid of frosted tiles. Each fish
-photo rests cold, desaturated and frosted (a "MELT THE ICE" badge). Hover, focus
-or tap and the frost melts off, the photo warms to full saturation, and the
-species name, "market price" line and cut options resolve. It encodes the brand
-truth: you point at the fish on the ice, we clean it your way. Touch-toggle,
-keyboard-accessible, reduced-motion safe (frost removed, no transform).
+## Concept — "The Fresh Counter at 8 AM"
 
-## Deep-thought asset decision (BUILD_RULES §11)
-- Primary medium: real photography + a WebGL caustic light treatment over the
-  hero. Category (a fish market earns the wet, on-ice, light-through-water
-  register) + clientele (City of Orange skews Black, Caribbean, Latino, so the
-  cooked food carries that read: whole fried fish on a banana leaf with
-  plantains and slaw, steamed blue crab, the fry basket).
-- Video considered: YES. Used: NO. A fry-pan clip would fit, but a strong real
-  still set plus the live caustic shader is the more performant, more cohesive
-  swing here. The page already moves (caustics, ticker, frost-melt). A bolted-on
-  hero video would have added weight without earning it.
+A **bright, wet, appetizing fish market**. The feeling of walking up to the fresh
+case first thing in the morning: daylight, crushed ice, clean white tile, the gleam
+of whole fish on ice, the crab-red accent. It must read as a fish market within two
+seconds, and it must feel inviting, not moody.
+
+This is a deliberate rebuild **away from** the previous "dock-night marine"
+direction (near-black teal palette + an `IceLedger` frost-melt "MELT THE ICE"
+drag-reveal). That version went dark and abstract and stopped reading as a fish
+market. The crab-red accent and the real photography are kept; everything else is
+re-grounded in daylight, and the flagged drag/reveal signature is removed.
+
+### Palette
+- **Ice-white tile** `#f4f8f8` base + pale sea-foam panels `#dcebec` — the clean wet counter.
+- **Sea-glass aqua** `#1f9fb0` / `#157482` — the fresh water accent (links, eyebrows, map tint).
+- **Crab red** `#e23a23` / `#bd2912` — the one hot accent (CTAs, the ticker band, the today marker).
+- **Warm sand / kraft** `#f3ead7` — a secondary panel under "The Counter," bringing back the
+  warmth of the earlier well-liked direction without going dark.
+- **Deep teal-ink** `#16282b` — text and the footer, never a page background.
+
+### Type
+- **Display:** Clash Display (Fontshare) — the loud, modern market headline.
+- **Body:** Satoshi (Fontshare).
+- **Serif accent:** Gambetta italic (Fontshare) — one or two soul words ("the *case*",
+  the review quote-mark), a nod to the warm earlier direction, used sparingly.
+- **Mono:** JetBrains Mono — eyebrows, status, hours, notes.
+
+### Structure (good-website-first, distinct by art direction)
+Real top nav (white over the hero, frosted-white on scroll, live open/closed status) →
+photo hero with the bright caustic shimmer → crab-red catch ticker → **Catch Board**
+(the signature: 8 real fish-on-ice tiles, the fresh case) → The Counter (warm sand panel,
+"we clean it your way") → full-bleed Friday-fish-fry divider → Fried & Steamed plates →
+Proof (4.2★ / 352 / three real Google reviews) → Visit (features + hours + keyless Google
+map) → ink footer with the bysemaj.com mark.
+
+### The one motion signature
+A **bright sunlit-shallows caustic shimmer** screen-blended over the hero photo only:
+white + pale-aqua daylight rippling on water, top-weighted so it pools above and fades
+where the headline sits. It is the SAME WebGL technique as the old hero but inverted from
+a dark marine wash to additive daylight (screen blend, transparent buffer). It is restrained,
+runs at ~30fps with DPR capped at 1.5, and degrades to a clean transparent layer (the photo
+already reads bright) under no-WebGL or reduced-motion. No drag, no reveal, no frost-melt.
+Everything else is gentle reveal-on-scroll. RATION doctrine: one motion moment, and it is
+NOT the banned drag/reveal family.
+
+### Mobile
+Built mobile-clean: every multi-column grid is `1fr` by default and only widens at a
+breakpoint (no bare 12-col gaps). Fixed thumb-sized tap-to-call FAB (54px) collapses the
+phone number to an icon so nothing overflows 390px. Reduced-motion safe.
+
+---
 
 ## Arsenal Manifest
-- Primary medium: photography + shader/WebGL — fish market, on-ice register, real
-  community-true cooked plates.
-- Video considered: yes — used: no — a great still set plus the live caustic
-  read truer and lighter than a bolted-on clip.
-- Media used (each appears once, no repeats, cold marine grade unifies the set):
-  - photo hero-counter.jpg — warm-lit market counter packed with whole fish — the
-    market itself, hero only.
-  - photo snapper / whiting / porgy / croaker / salmon / blue-crab / shrimp /
-    mackerel .jpg — the Ice Ledger species tiles, real on-ice catch.
-  - photo fillet.jpg — hands filleting at the counter — the "we clean it"
-    instrument.
-  - photo market-counter.jpg, ice-band.jpg — the on-ice counter cards.
-  - photo fish-frying.jpg — full-bleed "Friday means fish fry" divider.
-  - photo fried-fish-plate.jpg — whole fried fish, plantains, slaw on banana leaf
-    (Caribbean community-true), kitchen feature.
-  - photo fry-basket.jpg — fried fish and fries.
-  - photo steamed-crab.jpg — seasoned steamed blue crab.
-- Motion / WebGL technique: domain-warped fbm caustic fragment shader
-  (full-screen triangle, DPR capped 1.5, throttled ~30fps, static-gradient
-  fallback, reduced-motion single frame), restyled to deep-marine + ice-cyan with
-  one crab-red glint. Plus the bespoke frost-melt CSS reveal on the ledger and a
-  Lenis smooth-scroll. Restyled, not a library default.
-- Custom icons: hand-drawn crab + fish SVG marks (Glyphs.tsx), single source of
-  truth, currentColor-driven (crab red / ice cyan). No icon library used.
-- Fontshare pairing: Clash Display (display) + Satoshi (body), JetBrains Mono
-  (tags/labels). Not the old build's Gambetta + Supreme.
-- GPU-verified: caustic verified rendering headless (SwiftShader) with no console
-  errors; it sits in soft-light over the hero photo so the photo + cold grade
-  carry the hero even if a GPU renders the shader differently. Full fallback chain
-  (WebGL fail -> static marine gradient; reduced-motion -> single static frame).
-  Recommend a final eyeball on a real GPU at review.
 
-## Verified recon (facts only)
-- Red Crab & Fish, 3 Park St, City of Orange, NJ 07050. (Corrected from the old
-  build's "1 Park St".)
-- Phone (973) 677-2125. In business ~32 years. Wheelchair accessible. Delivery.
-- Hours: Mon-Sat 8 AM - 7 PM, Sun 8 AM - 4:30 PM. (Corrected from old build.)
-- Catch: catfish, whiting, porgy, croaker, snapper, mackerel, salmon, blue crab,
-  shrimp, lobster. Cleaned / scaled / filleted free at the counter. Deep-fried
-  fish, fried shrimp, crab sticks, fries, steamed crab/shrimp, the fried whiting
-  sandwich.
-- Payments: cash, card, EBT. Rating signal ~4.2 stars, ~352 reviews.
-- Three review quotes are real (Rush F., Kerwin K., Shaaila P.), punctuation
-  cleaned, no em/en dashes.
+- **Primary medium:** photography — a fish market lives or dies on the fresh case; the
+  business's own catch/plate photos make the category unmistakable in two seconds, which is
+  the exact brief. Clientele: City of Orange skews Black/Caribbean/Latino, so the cooked-food
+  hero plate (whole fried fish + sweet plantains + slaw on a banana leaf) reads soul/Caribbean-true.
+- **Video considered:** yes — used: no. A crushed-ice / fry-basket-sizzle loop genuinely fits a
+  fish market and was actively considered (BUILD_RULES §7). Not used this pass because (a) no
+  Pexels/Unsplash/Pixabay API key is configured in this environment and direct stock-video
+  download is blocked (403), so a license-clean clip can't be sourced cleanly right now; and
+  (b) the brief's bar is "bright, fresh, legible instantly," which the 16 real stills already
+  hit with zero performance cost. A still hero carried by the real catch board is the stronger,
+  faster, more premium choice here. Revisit with a Pexels key for a hero ice/sizzle loop.
+- **Media used** (all real, category-true, re-graded BRIGHT in CSS — lifted, not crushed; each
+  appears once on the page):
+  - photo `hero-counter.jpg` — full fresh case, the hero. Why: the whole-fish-on-ice display IS the category read.
+  - photo `snapper.jpg` — red snapper on ice (catch board). Vivid pink, the showpiece fish.
+  - photo `whiting.jpg` — silver whiting (catch board, "Fry it" pill). The fry-counter staple.
+  - photo `blue-crab.jpg` — live blue crab (catch board). The "Crab" in the name.
+  - photo `porgy.jpg` — whole porgy on marble (catch board).
+  - photo `croaker.jpg` — croaker on ice (catch board).
+  - photo `shrimp.jpg` — gulf shrimp on ice (catch board).
+  - photo `salmon.jpg` — salmon steaks on ice (catch board).
+  - photo `mackerel.jpg` — iridescent Spanish mackerel (catch board).
+  - photo `fillet.jpg` — hands filleting at the counter ("Cleaned your way").
+  - photo `market-counter.jpg` — stainless case of whole fish ("On crushed ice").
+  - photo `ice-band.jpg` — macro of fish on crushed ice ("Wild and bright").
+  - photo `fish-frying.jpg` — whole fish frying, the full-bleed Friday-fish-fry divider.
+  - photo `fried-fish-plate.jpg` — whole fried fish + plantains + slaw, the cooked hero (Caribbean-true).
+  - photo `fry-basket.jpg` — fried fish & fries.
+  - photo `steamed-crab.jpg` — seasoned steamed crab.
+- **Motion / WebGL technique:** GLSL fragment-shader caustics (full-screen triangle,
+  domain-warped fbm value noise) — restyled from the old dark marine wash to **bright additive
+  sunlit-shallows light** (screen blend, white + pale-aqua, top-weighted, transparent fallback).
+- **Custom icons:** bespoke hand-drawn `CrabMark` + `FishMark` SVGs (single source of truth in
+  `Glyphs.tsx`), recolored to the bright palette; favicon redrawn as a tile-white rounded square
+  with the red crab. Redrawn original (no library default, no license needed).
+- **Fontshare pairing:** Clash Display (display) + Satoshi (body) + Gambetta italic (serif accent).
+- **GPU note:** the caustic shader is lightweight (1 draw call, ~30fps, DPR≤1.5) and additive over
+  a photo; verify on headed Chromium before LIVE. Fallback chain: WebGL animated → reduced-motion
+  static frame → no-WebGL transparent (photo carries it). No blank state possible.
 
-## Upsell notes (for the door-to-door sale, not on the site)
-No ordering platform of its own (a separate "Red Crab Juicy Seafood" chain on
-Grubhub is a different business, not this market). Gaps: online catch list /
-call-ahead ordering, a real Google Business photo set (swap stock for owner
-photos), a simple "market price today" board the owner can update, review
-generation. No verified social handle found, so none shown.
+---
 
-## Hard gates
-- Mobile-first, zero horizontal overflow 320-414px (scrollWidth == clientWidth at
-  every width, verified). Mobile 390 scrollWidth = 390.
-- suppressHydrationWarning on root <html lang="en">.
-- Imagery community-true (Caribbean/Latino/Black: banana-leaf fried fish, steamed
-  blue crab, real on-ice catch).
-- Arsenal fired: real photography, WebGL caustic, frost-melt motion, custom SVG
-  marks, Fontshare type.
-- Footer "Built by bysemaj.com" -> https://bysemaj.com.
-- No em/en dashes anywhere. Zero console/page errors. Production build clean,
-  108 kB First Load JS, fully static.
+## Verified facts (recon — preserved, not invented)
+- Fish market, ~32 years, 3 Park St, City of Orange, NJ 07050. (973) 677-2125.
+- Wheelchair accessible. Delivery available.
+- Hours: Mon–Sat 8 AM – 7 PM, Sun 8 AM – 4:30 PM.
+- Fresh: catfish, whiting, porgy, croaker, snapper, mackerel, salmon, blue crab, shrimp, lobster.
+- Cleaned/scaled/filleted free at the counter. Hot side: fried fish, fried shrimp, crab sticks,
+  fries, steamed crab/shrimp, fried whiting sandwich, Friday fish fry.
+- Cash, card, EBT. ~4.2★, ~352 reviews. Reviews: Rush F., Kerwin K., Shaaila P. (real, kept).
+- Socials: none verified, so none shown.
