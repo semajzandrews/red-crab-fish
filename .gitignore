@@ -13,3 +13,4 @@ node_modules/
 .env
 .env.*
 dist/
+out/
