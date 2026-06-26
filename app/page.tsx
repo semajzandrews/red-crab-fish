@@ -50,7 +50,6 @@ const CATCH = [
   { img: "shrimp", name: "Gulf Shrimp", note: "Steam or fry", alt: "Fresh shrimp on ice" },
   { img: "salmon", name: "Salmon", note: "Cut to order", alt: "Fresh salmon steaks on a bed of ice" },
   { img: "mackerel", name: "Spanish Mackerel", note: "Whole, iridescent", alt: "Fresh whole mackerel with iridescent skin" },
-  { img: "catfish", name: "Catfish", note: "Cleaned your way", alt: "Whole fish on crushed ice in the market case", src: "market-counter" },
 ];
 
 const TICKER = [
@@ -159,7 +158,7 @@ export default function Page() {
               {CATCH.map((c) => (
                 <figure className="catch-card reveal" key={c.img}>
                   {c.pill ? <span className="pill">{c.pill}</span> : null}
-                  <img src={`/images/${c.src ?? c.img}.jpg`} alt={c.alt} loading="lazy" />
+                  <img src={`/images/${c.img}.jpg`} alt={c.alt} loading="lazy" />
                   <figcaption>
                     <div className="name">{c.name}</div>
                     <div className="note">{c.note}</div>

@@ -381,7 +381,7 @@ img { display: block; max-width: 100%; }
 .catch-foot b { color: var(--red-deep); }
 @media (min-width: 560px) { .catch-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 900px) {
-  .catch-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .catch-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; }
   .catch-head { grid-template-columns: 1.3fr 1fr; align-items: end; gap: 40px; }
 }
 
