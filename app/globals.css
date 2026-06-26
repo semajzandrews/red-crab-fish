@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* Self-hosted Fontshare faces -- no CDN dependency (downloaded from api.fontshare.com to /public/fonts). */
+@font-face{font-family:"Clash Display";font-style:normal;font-weight:500;font-display:swap;src:url("/fonts/clash-display-500.woff2") format("woff2");}
+@font-face{font-family:"Clash Display";font-style:normal;font-weight:600;font-display:swap;src:url("/fonts/clash-display-600.woff2") format("woff2");}
+@font-face{font-family:"Clash Display";font-style:normal;font-weight:700;font-display:swap;src:url("/fonts/clash-display-700.woff2") format("woff2");}
+@font-face{font-family:"Satoshi";font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/satoshi-400.woff2") format("woff2");}
+@font-face{font-family:"Satoshi";font-style:normal;font-weight:500;font-display:swap;src:url("/fonts/satoshi-500.woff2") format("woff2");}
+@font-face{font-family:"Satoshi";font-style:normal;font-weight:700;font-display:swap;src:url("/fonts/satoshi-700.woff2") format("woff2");}
+@font-face{font-family:"Gambetta";font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/gambetta-400.woff2") format("woff2");}
+@font-face{font-family:"Gambetta";font-style:normal;font-weight:500;font-display:swap;src:url("/fonts/gambetta-500.woff2") format("woff2");}
+
 /* ============================================================
    RED CRAB & FISH  ·  "The Fresh Counter at 8 AM"
    Bright, wet, appetizing fish market. Ice-white tile +

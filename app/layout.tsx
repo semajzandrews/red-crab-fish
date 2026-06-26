@@ -42,12 +42,9 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${mono.variable}`} suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://api.fontshare.com" />
-        <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="" />
-        <link
-          rel="stylesheet"
-          href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700&f[]=gambetta@400,500&display=swap"
-        />
+        {/* Fonts self-hosted from /public/fonts (see globals.css @font-face). No CDN dependency. */}
+        <link rel="preload" href="/fonts/clash-display-600.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/satoshi-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <style
           dangerouslySetInnerHTML={{
             __html: `:root{--font-clash:'Clash Display';--font-satoshi:'Satoshi';--font-gambetta:'Gambetta';}`,
