@@ -457,7 +457,7 @@ export default function Page() {
                 rel="noopener noreferrer"
                 className="bysemaj"
               >
-                Built by <span>bysemaj.com</span>
+                built <span>bysemaj.com</span>
               </a>
             </div>
           </div>
