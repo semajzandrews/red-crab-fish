@@ -2,28 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { CrabMark } from "./Glyphs";
+import { OPEN, fmtTime as fmt, openSlip } from "../lib/counter";
 
 const PHONE = "tel:+19736772125";
 
-/* Real hours: Mon-Sat 8:00 AM - 7:00 PM, Sun 8:00 AM - 4:30 PM.
-   open[day] = [openMinutes, closeMinutes] (local). */
-const OPEN: Record<number, [number, number]> = {
-  0: [8 * 60, 16 * 60 + 30], // Sun
-  1: [8 * 60, 19 * 60],
-  2: [8 * 60, 19 * 60],
-  3: [8 * 60, 19 * 60],
-  4: [8 * 60, 19 * 60],
-  5: [8 * 60, 19 * 60],
-  6: [8 * 60, 19 * 60], // Sat
-};
 
-function fmt(min: number) {
-  let h = Math.floor(min / 60);
-  const m = min % 60;
-  const ap = h >= 12 ? "PM" : "AM";
-  h = h % 12 || 12;
-  return `${h}${m ? ":" + String(m).padStart(2, "0") : ""} ${ap}`;
-}
 
 export default function Nav() {
   const [mounted, setMounted] = useState(false);
@@ -182,18 +165,30 @@ export default function Nav() {
               />
               {mounted ? status.label : "Open 7 days"}
             </span>
-            <a className="btn btn-primary" href={PHONE} style={{ padding: "11px 20px" }}>
-              Call to order
+            <a className="nav-a" href={PHONE} style={{ fontFamily: "var(--font-mono)", fontSize: 12.5, letterSpacing: "0.08em", color: fgDim, textShadow: fgShadow, whiteSpace: "nowrap" }}>
+              Call (973) 677-2125
             </a>
+            <button
+              type="button"
+              className="btn btn-primary"
+              style={{ padding: "11px 20px" }}
+              onClick={openSlip}
+            >
+              Order pickup
+            </button>
           </div>
         </nav>
       </header>
 
-      {/* fixed mobile tap-to-call (collapses to icon, never overflows 390px) */}
+      {/* fixed mobile bar: ordering first, the phone beside it as its own action */}
+      <div className="thumb-bar">
+        <button type="button" className="order-fab" onClick={openSlip}>
+          Order pickup
+        </button>
       <a
         href={PHONE}
         className="call-fab"
-        aria-label="Call Red Crab and Fish to order, 973 677 2125"
+        aria-label="Call Red Crab and Fish, 973 677 2125"
       >
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path
@@ -202,6 +197,7 @@ export default function Nav() {
           />
         </svg>
       </a>
+      </div>
 
       <style>{`
         .nav-links { display: none; }
@@ -212,22 +208,46 @@ export default function Nav() {
         }
         .nav-a { color: inherit; transition: color .2s; }
         .nav-a:hover { color: var(--red); }
-        .call-fab {
+        .thumb-bar {
           position: fixed;
           right: 16px;
+          left: 16px;
           bottom: 16px;
           z-index: 50;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+        .order-fab {
+          flex: 1;
+          height: 54px;
+          border: 0;
+          border-radius: 999px;
+          cursor: pointer;
+          background: var(--red);
+          color: #fff;
+          font-family: var(--font-mono);
+          font-size: 13px;
+          font-weight: 600;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          box-shadow: 0 10px 30px rgba(226,58,35,0.42);
+        }
+        .order-fab:active { transform: scale(0.97); }
+        .call-fab {
+          flex: none;
           width: 54px;
           height: 54px;
           border-radius: 50%;
-          background: var(--red);
+          background: var(--ink);
           display: grid;
           place-items: center;
-          box-shadow: 0 10px 30px rgba(226,58,35,0.42), 0 2px 0 rgba(0,0,0,0.12);
+          box-shadow: 0 10px 30px rgba(22,40,43,0.34);
           transition: transform .2s;
         }
         .call-fab:active { transform: scale(0.94); }
-        @media (min-width: 920px) { .call-fab { display: none; } }
+        @media (min-width: 920px) { .thumb-bar { display: none; } }
+        body.slip-open .thumb-bar { display: none; }
       `}</style>
     </>
   );

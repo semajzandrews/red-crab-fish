@@ -1,6 +1,9 @@
 import Nav from "./components/Nav";
 import Caustics from "./components/Caustics";
+import CounterSlip from "./components/CounterSlip";
+import OrderButton from "./components/OrderButton";
 import { CrabMark, FishMark } from "./components/Glyphs";
+import { BOARD, HOURS, TICKER } from "./lib/counter";
 
 // In a REVIEW subpath build, static <img src="/images/..."> paths are NOT
 // rewritten by assetPrefix, so prepend the same prefix for the photos. Prod
@@ -15,15 +18,6 @@ const MAP_SRC =
 const DIRECTIONS =
   "https://www.google.com/maps/dir/?api=1&destination=Red+Crab+%26+Fish+3+Park+St+Orange+NJ+07050";
 
-const HOURS: [string, string][] = [
-  ["Monday", "8 AM - 7 PM"],
-  ["Tuesday", "8 AM - 7 PM"],
-  ["Wednesday", "8 AM - 7 PM"],
-  ["Thursday", "8 AM - 7 PM"],
-  ["Friday", "8 AM - 7 PM"],
-  ["Saturday", "8 AM - 7 PM"],
-  ["Sunday", "8 AM - 4:30 PM"],
-];
 // today index for the hours table (0=Mon ... 6=Sun)
 const todayIdx = (new Date().getDay() + 6) % 7;
 
@@ -45,32 +39,7 @@ const REVIEWS = [
   },
 ];
 
-// The catch board — real fish on ice, today's case. (Photos are the business's
-// own category imagery; price stays "market price" per recon.)
-const CATCH = [
-  { img: "snapper", name: "Red Snapper", note: "Whole, on ice", alt: "Whole red snapper packed in crushed ice at the counter" },
-  { img: "whiting", name: "Whiting", note: "The fry favorite", alt: "Fresh silver whiting laid out on crushed ice", pill: "Fry it" },
-  { img: "blue-crab", name: "Blue Crab", note: "Live, by the dozen", alt: "Live blue crabs piled in the tank" },
-  { img: "porgy", name: "Porgy", note: "Whole, bright-eyed", alt: "Two fresh whole porgy on a marble counter" },
-  { img: "croaker", name: "Croaker", note: "Whole, on ice", alt: "Fresh croaker arranged on crushed ice in the case" },
-  { img: "shrimp", name: "Gulf Shrimp", note: "Steam or fry", alt: "Fresh shrimp on ice" },
-  { img: "salmon", name: "Salmon", note: "Cut to order", alt: "Fresh salmon steaks on a bed of ice" },
-  { img: "mackerel", name: "Spanish Mackerel", note: "Whole, iridescent", alt: "Fresh whole mackerel with iridescent skin" },
-];
 
-const TICKER = [
-  "Catfish",
-  "Whiting",
-  "Red Snapper",
-  "Porgy",
-  "Croaker",
-  "Blue Crab",
-  "Gulf Shrimp",
-  "Spanish Mackerel",
-  "Salmon",
-  "Lobster",
-  "Crab Sticks",
-];
 
 export default function Page() {
   return (
@@ -103,9 +72,7 @@ export default function Page() {
               className="reveal"
               style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 30 }}
             >
-              <a className="btn btn-primary" href={PHONE}>
-                Call to order
-              </a>
+              <OrderButton className="btn btn-primary">Order pickup</OrderButton>
               <a className="btn btn-light" href="#catch">
                 See today&apos;s catch
               </a>
@@ -161,10 +128,10 @@ export default function Page() {
             </div>
 
             <div className="catch-grid">
-              {CATCH.map((c) => (
-                <figure className="catch-card reveal" key={c.img}>
+              {BOARD.map((c) => (
+                <figure className="catch-card reveal" key={c.id}>
                   {c.pill ? <span className="pill">{c.pill}</span> : null}
-                  <img src={img(c.img)} alt={c.alt} loading="lazy" />
+                  <img src={img(c.img!)} alt={c.alt} loading="lazy" />
                   <figcaption>
                     <div className="name">{c.name}</div>
                     <div className="note">{c.note}</div>
@@ -179,6 +146,9 @@ export default function Page() {
                 Also at the case: <b>lobster</b>, crab sticks, and the daily fresh
                 catch. Ask the counter what came in.
               </span>
+              <OrderButton className="btn btn-ghost" style={{ padding: "12px 20px" }}>
+                Write a counter slip
+              </OrderButton>
             </p>
           </div>
         </section>
@@ -368,7 +338,8 @@ export default function Page() {
               </div>
 
               <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 28 }}>
-                <a className="btn btn-primary" href={PHONE}>
+                <OrderButton className="btn btn-primary">Order pickup</OrderButton>
+                <a className="btn btn-ghost" href={PHONE}>
                   Call · {PHONE_LABEL}
                 </a>
                 <a
@@ -441,10 +412,11 @@ export default function Page() {
                 </div>
                 <div>
                   <span className="footer-label">Order</span>
-                  <a href={PHONE} className="footer-link strong">
-                    {PHONE_LABEL}
+                  <OrderButton className="footer-order">Order pickup</OrderButton>
+                  <a href={PHONE} className="footer-link">
+                    Or call {PHONE_LABEL}
                   </a>
-                  <p>Call ahead and it&apos;s ready.</p>
+                  <p>Write the slip, it&apos;s weighed and ready.</p>
                 </div>
               </div>
             </div>
@@ -463,6 +435,7 @@ export default function Page() {
           </div>
         </footer>
       </main>
+      <CounterSlip />
     </>
   );
 }

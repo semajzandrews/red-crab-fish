@@ -260,7 +260,8 @@ img { display: block; max-width: 100%; }
   min-height: 100svh;
   display: flex;
   align-items: flex-end;
-  padding-block: 120px 56px;
+  /* bottom room so the hero meta clears the fixed mobile order bar */
+  padding-block: 120px 108px;
   overflow: hidden;
   background: var(--tile);
 }
@@ -515,9 +516,12 @@ img { display: block; max-width: 100%; }
 @media (min-width: 880px) {
   .visit-grid { grid-template-columns: 1fr 1.05fr; gap: 56px; align-items: center; }
 }
+@media (min-width: 920px) { .hero { padding-block: 120px 56px; } }
 
 /* ---- FOOTER ---- */
-.footer { background: var(--ink); color: rgba(255,255,255,0.88); border-top: 4px solid var(--red); padding-block: 64px 40px; }
+/* extra bottom room under 920px so the fixed order bar never covers the mark */
+.footer { background: var(--ink); color: rgba(255,255,255,0.88); border-top: 4px solid var(--red); padding-block: 64px 104px; }
+@media (min-width: 920px) { .footer { padding-block: 64px 40px; } }
 .footer-top { display: grid; grid-template-columns: 1fr; gap: 38px; }
 .footer-brand { display: flex; align-items: center; gap: 10px; }
 .footer-name { font-family: var(--font-display); font-weight: 600; font-size: 24px; margin-left: 4px; color: #fff; }
@@ -532,6 +536,17 @@ img { display: block; max-width: 100%; }
 .footer-link { color: #fff; display: inline-block; margin-top: 8px; border-bottom: 1px solid rgba(255,255,255,0.25); }
 .footer-link:hover { color: var(--aqua-pale); border-color: var(--aqua-pale); }
 .footer-link.strong { font-family: var(--font-display); font-size: 22px; border: 0; }
+/* the footer's order control is a real button, not a phone link */
+.footer-order {
+  display: inline-flex; align-items: center; cursor: pointer;
+  font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 13px 20px; border-radius: 999px; border: 0;
+  background: var(--red); color: #fff;
+  transition: background .2s, transform .2s;
+}
+.footer-order:hover { background: var(--red-deep); transform: translateY(-2px); }
+.footer-cols .footer-order + .footer-link { margin-top: 14px; display: block; }
 .footer-pay {
   font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em;
   text-transform: uppercase; color: #ff9d86; display: block; margin-top: 10px;
