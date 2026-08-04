@@ -11,8 +11,7 @@ import { BOARD, HOURS, TICKER } from "./lib/counter";
 const BASE = (process.env.REVIEW_PREFIX || "").replace(/\/$/, "");
 const img = (name: string) => `${BASE}/images/${name}.jpg`;
 
-const PHONE = "tel:+19736772125";
-const PHONE_LABEL = "(973) 677-2125";
+import { site } from "./lib/site";
 const MAP_SRC =
   "https://www.google.com/maps?q=Red+Crab+%26+Fish+3+Park+St+Orange+NJ+07050&z=15&output=embed";
 const DIRECTIONS =
@@ -339,8 +338,8 @@ export default function Page() {
 
               <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 28 }}>
                 <OrderButton className="btn btn-primary">Order pickup</OrderButton>
-                <a className="btn btn-ghost" href={PHONE}>
-                  Call · {PHONE_LABEL}
+                <a className="btn btn-ghost" href={site.phoneHref}>
+                  Call · {site.phone}
                 </a>
                 <a
                   className="btn btn-ghost"
@@ -413,8 +412,8 @@ export default function Page() {
                 <div>
                   <span className="footer-label">Order</span>
                   <OrderButton className="footer-order">Order pickup</OrderButton>
-                  <a href={PHONE} className="footer-link">
-                    Or call {PHONE_LABEL}
+                  <a href={site.phoneHref} className="footer-link">
+                    Or call {site.phone}
                   </a>
                   <p>Write the slip, it&apos;s weighed and ready.</p>
                 </div>

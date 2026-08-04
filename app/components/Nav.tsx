@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { CrabMark } from "./Glyphs";
 import { OPEN, fmtTime as fmt, openSlip } from "../lib/counter";
 
-const PHONE = "tel:+19736772125";
+import { site } from "../lib/site";
+import CallOrText from "./CallOrText";
 
 
 
@@ -165,8 +166,8 @@ export default function Nav() {
               />
               {mounted ? status.label : "Open 7 days"}
             </span>
-            <a className="nav-a" href={PHONE} style={{ fontFamily: "var(--font-mono)", fontSize: 12.5, letterSpacing: "0.08em", color: fgDim, textShadow: fgShadow, whiteSpace: "nowrap" }}>
-              Call (973) 677-2125
+            <a className="nav-a" href={site.phoneHref} style={{ fontFamily: "var(--font-mono)", fontSize: 12.5, letterSpacing: "0.08em", color: fgDim, textShadow: fgShadow, whiteSpace: "nowrap" }}>
+              Call {site.phone}
             </a>
             <button
               type="button"
@@ -185,18 +186,7 @@ export default function Nav() {
         <button type="button" className="order-fab" onClick={openSlip}>
           Order pickup
         </button>
-      <a
-        href={PHONE}
-        className="call-fab"
-        aria-label="Call Red Crab and Fish, 973 677 2125"
-      >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path
-            d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.57 3.6a1 1 0 0 1-.25 1l-2.2 2.2Z"
-            fill="#fff"
-          />
-        </svg>
-      </a>
+      <CallOrText />
       </div>
 
       <style>{`

@@ -54,8 +54,7 @@ import {
   stepFor,
 } from "../lib/counter";
 
-const PHONE = "tel:+19736772125";
-const PHONE_LABEL = "(973) 677-2125";
+import { site } from "../lib/site";
 
 type Line = {
   key: string;
@@ -450,8 +449,8 @@ export default function CounterSlip() {
                   <p className="slip-fine">
                     If anything in the case ran out the counter will call {phone}.
                   </p>
-                  <a className="slip-call" href={PHONE}>
-                    Call the counter · {PHONE_LABEL}
+                  <a className="slip-call" href={site.phoneHref}>
+                    Call the counter · {site.phone}
                   </a>
                 </>
               )}
